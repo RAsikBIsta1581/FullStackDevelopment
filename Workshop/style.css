@@ -1,11 +1,11 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --primary: #7c2d52;      /* plum */
-  --accent: #eab308;       /* gold */
-  --dark: #3b0f2c;         /* deep burgundy */
-  --soft: #fdf2f8;         /* pale pink */
-  --bg: #faf5f7;           /* page background */
+  --primary: #7c2d52;      
+  --accent: #eab308;       
+  --dark: #3b0f2c;         
+  --soft: #fdf2f8;         
+  --bg: #faf5f7;           
   --text: #2d1b24;
   --muted: #7a6470;
 }
@@ -24,7 +24,6 @@ h1, h2, h3, nav, .badge, .duration {
 img, video { max-width: 100%; height: auto; display: block; }
 a { color: var(--primary); font-weight: bold; }
 
-/* ---------- Header + nav (Flexbox) ---------- */
 .site-header {
   background: #fff;
   color: var(--dark);
@@ -59,7 +58,6 @@ a { color: var(--primary); font-weight: bold; }
 }
 .nav-list a:hover { background: var(--primary); color: #fff; }
 
-/* ---------- Page layout (Grid): sidebar on the left ---------- */
 .layout {
   display: grid;
   grid-template-columns: 1fr 3fr;
@@ -90,7 +88,6 @@ figure { margin: 1rem 0; }
 figure img { border-radius: 14px; }
 figcaption { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 0.4rem; }
 
-/* ---------- Course cards (Grid) ---------- */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -121,10 +118,8 @@ figcaption { font-size: 0.85rem; color: var(--muted); text-align: center; margin
 .resource-article { margin-bottom: 1rem; }
 .resource-article ul, .resource-article ol { padding-left: 1.5rem; }
 
-/* Week 2 list */
 #glance ul { padding-left: 1.5rem; margin-bottom: 0.8rem; }
 
-/* ---------- Media (Flexbox) ---------- */
 .media-row {
   display: flex;
   flex-direction: row;
@@ -134,7 +129,6 @@ figcaption { font-size: 0.85rem; color: var(--muted); text-align: center; margin
   gap: 1.5rem;
 }
 
-/* ---------- Sidebar ---------- */
 aside {
   background: var(--dark);
   color: #fff;
@@ -149,7 +143,6 @@ aside h3 { color: #fdba74; margin-top: 1rem; }
 aside ul { padding-left: 1.2rem; margin-bottom: 1rem; }
 aside a { color: #fdba74; }
 
-/* ---------- Footer (Grid) ---------- */
 .site-footer {
   background: var(--primary);
   color: #fff;
@@ -169,14 +162,11 @@ aside a { color: #fdba74; }
   padding-top: 1rem;
 }
 
-/* ---------- Responsive ---------- */
-/* Tablet */
 @media (max-width: 992px) {
   .layout { grid-template-columns: 1fr; }
   aside { order: 0; position: static; }
 }
 
-/* Mobile */
 @media (max-width: 600px) {
   .site-header { padding: 1rem; text-align: center; }
   .brand { flex-direction: column; }
