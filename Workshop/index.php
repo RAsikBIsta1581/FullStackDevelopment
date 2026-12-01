@@ -1,3 +1,48 @@
+<?php
+  require_once 'functions.php';
+
+  $featuredCourses = [
+    [
+      "title" => "HTML Fundamentals",
+      "description" => "Learn semantic markup, forms, media and accessibility.",
+      "image" => "images/html.svg",
+      "alt" => "HTML course banner",
+      "category" => ["Level" => "Beginner", "Length" => 4]
+    ],
+    [
+      "title" => "CSS Layout Mastery",
+      "description" => "Flexbox, Grid and responsive design step by step.",
+      "image" => "images/css.svg",
+      "alt" => "CSS course banner",
+      "category" => ["Level" => "Beginner", "Length" => 5]
+    ],
+    [
+      "title" => "PHP for the Web",
+      "description" => "Arrays, functions and server-side programming.",
+      "image" => "images/php.svg",
+      "alt" => "PHP course banner",
+      "category" => ["Level" => "Intermediate", "Length" => 6]
+    ],
+    [
+      "title" => "JavaScript Essentials",
+      "description" => "Add interactivity and logic to your web pages.",
+      "image" => "images/js.svg",
+      "alt" => "JavaScript course banner",
+      "category" => ["Level" => "Intermediate", "Length" => 1]
+    ],
+    [
+      "title" => "MySQL Databases",
+      "description" => "Design tables and write CRUD queries.",
+      "image" => "images/sql.svg",
+      "alt" => "MySQL course banner",
+      "category" => ["Level" => "Advanced", "Length" => 3]
+    ]
+  ];
+
+  $beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
+  $courseSummaries = getCourseSummaries($featuredCourses);
+  $totalWeeks      = getTotalWeeks($featuredCourses);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,37 +88,41 @@
       <section id="courses">
         <h2>Featured Courses</h2>
         <div class="card-grid">
+          <?php foreach ($featuredCourses as $course): ?>
           <article class="card">
-            <img src="images/html.svg" alt="HTML course banner">
-            <h3>HTML Fundamentals</h3>
-            <p>Learn semantic markup, forms, media and accessibility.</p>
-            <span class="badge">Beginner</span>
+            <img src="<?= htmlspecialchars($course["image"]) ?>" alt="<?= htmlspecialchars($course["alt"]) ?>">
+            <h3><?= htmlspecialchars($course["title"]) ?></h3>
+            <p><?= htmlspecialchars($course["description"]) ?></p>
+            <span class="badge"><?= htmlspecialchars($course["category"]["Level"]) ?></span>
+            <span class="duration"><?= formatDuration($course["category"]["Length"]) ?></span>
           </article>
-          <article class="card">
-            <img src="images/css.svg" alt="CSS course banner">
-            <h3>CSS Layout Mastery</h3>
-            <p>Flexbox, Grid and responsive design step by step.</p>
-            <span class="badge">Beginner</span>
-          </article>
-          <article class="card">
-            <img src="images/php.svg" alt="PHP course banner">
-            <h3>PHP for the Web</h3>
-            <p>Arrays, functions and server-side programming.</p>
-            <span class="badge">Intermediate</span>
-          </article>
-          <article class="card">
-            <img src="images/js.svg" alt="JavaScript course banner">
-            <h3>JavaScript Essentials</h3>
-            <p>Add interactivity and logic to your web pages.</p>
-            <span class="badge">Intermediate</span>
-          </article>
-          <article class="card">
-            <img src="images/sql.svg" alt="MySQL course banner">
-            <h3>MySQL Databases</h3>
-            <p>Design tables and write CRUD queries.</p>
-            <span class="badge">Advanced</span>
-          </article>
+          <?php endforeach; ?>
         </div>
+      </section>
+
+      <section id="beginner">
+        <h2>Beginner Courses</h2>
+        <div class="card-grid">
+          <?php foreach ($beginnerCourses as $course): ?>
+          <article class="card">
+            <img src="<?= htmlspecialchars($course["image"]) ?>" alt="<?= htmlspecialchars($course["alt"]) ?>">
+            <h3><?= htmlspecialchars($course["title"]) ?></h3>
+            <p><?= htmlspecialchars($course["description"]) ?></p>
+            <span class="badge"><?= htmlspecialchars($course["category"]["Level"]) ?></span>
+            <span class="duration"><?= formatDuration($course["category"]["Length"]) ?></span>
+          </article>
+          <?php endforeach; ?>
+        </div>
+      </section>
+
+      <section id="glance">
+        <h2>Course at a glance</h2>
+        <ul>
+          <?php foreach ($courseSummaries as $summary): ?>
+          <li><?= htmlspecialchars($summary) ?></li>
+          <?php endforeach; ?>
+        </ul>
+        <p><strong>Total study time: <?= $totalWeeks ?> weeks</strong></p>
       </section>
 
       <section id="resources">
