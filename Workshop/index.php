@@ -49,16 +49,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LearnHub | Student Learning Resource Platform</title>
+  <title>GyanSagar | Student Learning Resource Platform</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header class="site-header">
     <div class="brand">
-      <img src="images/hero.svg" alt="LearnHub logo" class="logo">
+      <img src="images/logo.svg" alt="GyanSagar logo" class="logo">
       <div>
-        <h1>LearnHub</h1>
+        <h1>GyanSagar</h1>
         <p class="tagline">Your one-stop student learning resource platform</p>
       </div>
     </div>
@@ -78,8 +78,8 @@
     <main>
 
       <section id="home" class="intro">
-        <h2>Welcome to LearnHub</h2>
-        <p>LearnHub brings together courses, tutorials, study guides and multimedia lessons in one place so you can learn at your own pace.</p>
+        <h2>Welcome to GyanSagar</h2>
+        <p>GyanSagar brings together courses, tutorials, study guides and multimedia lessons in one place so you can learn at your own pace.</p>
         <figure>
           <img src="images/study.svg" alt="Illustration promoting study tips">
           <figcaption>Figure 1: Smart study habits start with the right resources.</figcaption>
@@ -156,7 +156,7 @@
               <source src="media/intro.mp4" type="video/mp4">
               Your browser does not support the video tag.
             </video>
-            <figcaption>Video: Introduction to LearnHub</figcaption>
+            <figcaption>Video: Introduction to GyanSagar</figcaption>
           </figure>
           <figure>
             <audio controls>
@@ -187,12 +187,12 @@
 
   <footer id="contact" class="site-footer">
     <div>
-      <h3>LearnHub</h3>
+      <h3>GyanSagar</h3>
       <p>Learning resources for every student.</p>
     </div>
     <div>
       <h3>Contact</h3>
-      <p>Email: support@learnhub.example</p>
+      <p>Email: support@gyansagar.example</p>
       <p>Kathmandu, Nepal</p>
     </div>
     <div>
@@ -200,7 +200,7 @@
       <p><a href="#courses">Courses</a></p>
       <p><a href="#resources">Resources</a></p>
     </div>
-    <p class="copyright">&copy; 2026 LearnHub. All rights reserved.</p>
+    <p class="copyright">&copy; 2026 GyanSagar. All rights reserved.</p>
   </footer>
 
 </body>
