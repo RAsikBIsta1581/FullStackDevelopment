@@ -1,5 +1,6 @@
 <?php
   require_once 'functions.php';
+  require_once 'functions.php'; // loaded twice on purpose: require_once prevents "function already defined" errors
 
   $featuredCourses = [
     [
