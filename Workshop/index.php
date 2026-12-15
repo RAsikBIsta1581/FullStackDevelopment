@@ -1,206 +1,171 @@
+
 <?php
-  require_once 'functions.php';
+require __DIR__ . '/connect.php';
+require __DIR__ . '/functions.php';
 
-  $featuredCourses = [
-    [
-      "title" => "HTML Fundamentals",
-      "description" => "Learn semantic markup, forms, media and accessibility.",
-      "image" => "images/html.svg",
-      "alt" => "HTML course banner",
-      "category" => ["Level" => "Beginner", "Length" => 4]
-    ],
-    [
-      "title" => "CSS Layout Mastery",
-      "description" => "Flexbox, Grid and responsive design step by step.",
-      "image" => "images/css.svg",
-      "alt" => "CSS course banner",
-      "category" => ["Level" => "Beginner", "Length" => 5]
-    ],
-    [
-      "title" => "PHP for the Web",
-      "description" => "Arrays, functions and server-side programming.",
-      "image" => "images/php.svg",
-      "alt" => "PHP course banner",
-      "category" => ["Level" => "Intermediate", "Length" => 6]
-    ],
-    [
-      "title" => "JavaScript Essentials",
-      "description" => "Add interactivity and logic to your web pages.",
-      "image" => "images/js.svg",
-      "alt" => "JavaScript course banner",
-      "category" => ["Level" => "Intermediate", "Length" => 1]
-    ],
-    [
-      "title" => "MySQL Databases",
-      "description" => "Design tables and write CRUD queries.",
-      "image" => "images/sql.svg",
-      "alt" => "MySQL course banner",
-      "category" => ["Level" => "Advanced", "Length" => 3]
-    ]
-  ];
+// ---- Read the search, filter and page from the URL ----
+$search   = trim($_GET['q'] ?? '');
+$courseId = filter_var($_GET['course'] ?? '', FILTER_VALIDATE_INT);
+$page     = max(1, (int) ($_GET['page'] ?? 1));
+$perPage  = 6;
 
-  $beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
-  $courseSummaries = getCourseSummaries($featuredCourses);
-  $totalWeeks      = getTotalWeeks($featuredCourses);
+$where  = [];
+$params = [];
+
+if ($search !== '') {
+    $where[] = 'r.Title LIKE :search';
+    // escape % and _ so the visitor's text is searched literally
+    $params['search'] = '%' . addcslashes($search, '%_\\') . '%';
+}
+if ($courseId !== false && $courseId > 0) {
+    $where[] = 'r.CourseID = :course';
+    $params['course'] = $courseId;
+}
+
+// $where holds only fixed SQL text; every user value is bound below.
+$whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+$fromSql  = ' FROM RESOURCES r
+              INNER JOIN COURSES c ON r.CourseID = c.CourseID';
+
+// Count with the SAME FROM, JOIN and WHERE.
+$count = $pdo->prepare('SELECT COUNT(*)' . $fromSql . $whereSql);
+$count->execute($params);
+$totalRecords = (int) $count->fetchColumn();
+$totalPages   = max(1, (int) ceil($totalRecords / $perPage));
+
+// Fix an out-of-range page before working out the offset.
+$page   = min($page, $totalPages);
+$offset = ($page - 1) * $perPage;
+
+$sql = 'SELECT r.ResourceID, r.Title, r.ResourceType,
+                c.Title AS Title'
+     . $fromSql . $whereSql
+     . ' ORDER BY r.ResourceID DESC'
+     . ' LIMIT :limit OFFSET :offset';
+
+$stmt = $pdo->prepare($sql);
+foreach ($params as $key => $value) {
+    $stmt->bindValue(':' . $key, $value);
+}
+$stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$stmt->execute();
+$resources = $stmt->fetchAll();
+
+// The courses for the filter dropdown
+$courses = $pdo->query(
+    'SELECT CourseID, Title FROM COURSES ORDER BY Title'
+)->fetchAll();
+
+// Course cards
+$courseCards = $pdo->query(
+    'SELECT c.CourseID, c.Title, c.Description, c.DurationWeeks, l.LevelName
+     FROM COURSES c
+     INNER JOIN LEVELS l ON c.LevelID = l.LevelID
+     ORDER BY c.CourseID'
+)->fetchAll();
+
+$pageTitle = 'Home';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GyanSagar | Student Learning Resource Platform</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
 
-  <header class="site-header">
-    <div class="brand">
-      <img src="images/logo.svg" alt="GyanSagar logo" class="logo">
-      <div>
-        <h1>GyanSagar</h1>
-        <p class="tagline">Your one-stop student learning resource platform</p>
-      </div>
-    </div>
-    <nav aria-label="Main navigation">
-      <ul class="nav-list">
-        <li><a href="#home">Home</a></li>
-        <li><a href="#courses">Courses</a></li>
-        <li><a href="#resources">Resources</a></li>
-        <li><a href="#media">Media</a></li>
-        <li><a href="#announcements">Announcements</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-  </header>
+<?php require __DIR__ . '/header.php'; ?>
 
-  <div class="layout">
+ <div class="layout">
     <main>
 
       <section id="home" class="intro">
         <h2>Welcome to GyanSagar</h2>
-        <p>GyanSagar brings together courses, tutorials, study guides and multimedia lessons in one place so you can learn at your own pace.</p>
-        <figure>
-          <img src="images/study.svg" alt="Illustration promoting study tips">
-          <figcaption>Figure 1: Smart study habits start with the right resources.</figcaption>
-        </figure>
+        <p>GyanSagar brings together courses, tutorials and study resources in one place so you can learn at your own pace.</p>
       </section>
 
       <section id="courses">
         <h2>Featured Courses</h2>
         <div class="card-grid">
-          <?php foreach ($featuredCourses as $course): ?>
+          <?php if (!$courseCards): ?>
+            <p>No records found.</p>
+          <?php endif; ?>
+          <?php foreach ($courseCards as $course): ?>
           <article class="card">
-            <img src="<?= htmlspecialchars($course["image"]) ?>" alt="<?= htmlspecialchars($course["alt"]) ?>">
-            <h3><?= htmlspecialchars($course["title"]) ?></h3>
-            <p><?= htmlspecialchars($course["description"]) ?></p>
-            <span class="badge"><?= htmlspecialchars($course["category"]["Level"]) ?></span>
-            <span class="duration"><?= formatDuration($course["category"]["Length"]) ?></span>
+            <h3><?= htmlspecialchars($course['Title']) ?></h3>
+            <p><?= htmlspecialchars($course['Description']) ?></p>
+            <span class="badge"><?= htmlspecialchars($course['LevelName']) ?></span>
+            <span class="duration"><?= formatDuration($course['DurationWeeks']) ?></span>
           </article>
           <?php endforeach; ?>
         </div>
-      </section>
-
-      <section id="beginner">
-        <h2>Beginner Courses</h2>
-        <div class="card-grid">
-          <?php foreach ($beginnerCourses as $course): ?>
-          <article class="card">
-            <img src="<?= htmlspecialchars($course["image"]) ?>" alt="<?= htmlspecialchars($course["alt"]) ?>">
-            <h3><?= htmlspecialchars($course["title"]) ?></h3>
-            <p><?= htmlspecialchars($course["description"]) ?></p>
-            <span class="badge"><?= htmlspecialchars($course["category"]["Level"]) ?></span>
-            <span class="duration"><?= formatDuration($course["category"]["Length"]) ?></span>
-          </article>
-          <?php endforeach; ?>
-        </div>
-      </section>
-
-      <section id="glance">
-        <h2>Course at a glance</h2>
-        <ul>
-          <?php foreach ($courseSummaries as $summary): ?>
-          <li><?= htmlspecialchars($summary) ?></li>
-          <?php endforeach; ?>
-        </ul>
-        <p><strong>Total study time: <?= $totalWeeks ?> weeks</strong></p>
       </section>
 
       <section id="resources">
-        <h2>Study Resources</h2>
-        <article class="resource-article">
-          <h3>Recommended Reading</h3>
-          <ul>
-            <li><a href="https://developer.mozilla.org" target="_blank" rel="noopener">MDN Web Docs</a> – the web reference</li>
-            <li><a href="https://www.w3schools.com" target="_blank" rel="noopener">W3Schools</a> – quick tutorials</li>
-            <li><a href="https://css-tricks.com/snippets/css/complete-guide-grid/" target="_blank" rel="noopener">CSS Grid Guide</a></li>
-            <li><a href="https://flexboxfroggy.com" target="_blank" rel="noopener">Flexbox Froggy</a> – learn by playing</li>
-          </ul>
-        </article>
-        <article class="resource-article">
-          <h3>Weekly Study Plan</h3>
-          <ol>
-            <li>Watch the lecture video</li>
-            <li>Complete the tutorial exercises</li>
-            <li>Build the workshop project</li>
-            <li>Review and push your code to GitHub</li>
-          </ol>
-        </article>
-      </section>
+        <h2>Learning Resources</h2>
+                        <form method="get" action="index.php" class="search-form">
+          <input type="search" name="q" placeholder="Search resources"
+                 value="<?= htmlspecialchars($search) ?>">
+          <select name="course">
+            <option value="">All courses</option>
+            <?php foreach ($courses as $c): ?>
+              <option value="<?= (int) $c['CourseID'] ?>"
+                <?= (int) $c['CourseID'] === $courseId ? 'selected' : '' ?>>
+                <?= htmlspecialchars($c['Title']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+          <button type="submit">Search</button>
+          <a href="index.php">Reset</a>
+        </form>
 
-      <section id="media">
-        <h2>Multimedia Lessons</h2>
-        <div class="media-row">
-          <figure>
-            <video controls width="320" poster="images/hero.svg">
-              <source src="media/intro.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-            <figcaption>Video: Introduction to GyanSagar</figcaption>
-          </figure>
-          <figure>
-            <audio controls>
-              <source src="media/podcast.mp3" type="audio/mpeg">
-              Your browser does not support the audio element.
-            </audio>
-            <figcaption>Audio: Study tips podcast</figcaption>
-          </figure>
+        <p class="result-count"><?= $totalRecords ?> resource(s) found</p>
+        <div class="card-grid">
+          <?php if (!$resources): ?>
+            <p>No records found.</p>
+          <?php endif; ?>
+          <?php foreach ($resources as $row): ?>
+          <article class="card">
+            <?php if (!empty($row['ThumbnailFile'])): ?>
+              <img src="uploads/<?= rawurlencode($row['ThumbnailFile']) ?>"
+                   alt="<?= htmlspecialchars($row['Title']) ?>">
+            <?php else: ?>
+              <img src="images/placeholder.svg" alt="">
+            <?php endif; ?>
+            <h3><?= htmlspecialchars($row['Title']) ?></h3>
+            <p><?= htmlspecialchars($row['Description'] ?? '') ?></p>
+            <p><strong><?= htmlspecialchars($row['Title']) ?></strong></p>
+            <span class="badge"><?= htmlspecialchars($row['ResourceType']) ?></span>
+            <div class="card-actions">
+              <a href="edit.php?id=<?= (int) $row['ResourceID'] ?>">Edit</a>
+              <a href="delete.php?id=<?= (int) $row['ResourceID'] ?>">Delete</a>
+            </div>
+          </article>
+          <?php endforeach; ?>
         </div>
+                    <nav class="pagination" aria-label="Pages">
+        <?php
+        // Keep the search and filter values in every page link.
+        for ($i = 1; $i <= $totalPages; $i++) {
+            $linkParams = ['page' => $i];
+            if ($search !== '') {
+                $linkParams['q'] = $search;
+            }
+            if ($courseId !== false && $courseId > 0) {
+                $linkParams['course'] = $courseId;
+            }
+            $url   = 'index.php?' . http_build_query($linkParams);
+            $class = $i === $page ? ' class="current"' : '';
+            echo '<a href="' . htmlspecialchars($url) . '"' . $class . '>' . $i . '</a> ';
+        }
+        ?>
+        </nav>
       </section>
 
     </main>
 
     <aside id="announcements">
-      <h2>Announcements</h2>
+      <h2>Quick Links</h2>
       <ul>
-        <li><strong>Mon:</strong> Tutorial sessions begin.</li>
-        <li><strong>Fri:</strong> Workshop submission deadline.</li>
-      </ul>
-      <h3>Quick Links</h3>
-      <ul>
+        <li><a href="add.php">Add a resource</a></li>
         <li><a href="#courses">Browse courses</a></li>
-        <li><a href="#resources">Study resources</a></li>
-        <li><a href="#media">Watch &amp; listen</a></li>
+        <li><a href="#resources">Search resources</a></li>
       </ul>
     </aside>
   </div>
 
-  <footer id="contact" class="site-footer">
-    <div>
-      <h3>GyanSagar</h3>
-      <p>Learning resources for every student.</p>
-    </div>
-    <div>
-      <h3>Contact</h3>
-      <p>Email: support@gyansagar.example</p>
-      <p>Kathmandu, Nepal</p>
-    </div>
-    <div>
-      <h3>Explore</h3>
-      <p><a href="#courses">Courses</a></p>
-      <p><a href="#resources">Resources</a></p>
-    </div>
-    <p class="copyright">&copy; 2026 GyanSagar. All rights reserved.</p>
-  </footer>
-
-</body>
-</html>
+<?php require __DIR__ . '/footer.php'; ?>
