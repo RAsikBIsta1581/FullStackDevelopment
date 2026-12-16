@@ -1,4 +1,3 @@
-
 <?php
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
@@ -10,8 +9,9 @@ if ($id === false || $id < 1) {
 }
 
 $stmt = $pdo->prepare(
-    'SELECT ResourceID, Title FROM RESOURCES WHERE ResourceID = :id'
+    'SELECT ResourceID, Title, ThumbnailFile FROM RESOURCES WHERE ResourceID = :id'
 );
+
 $stmt->execute(['id' => $id]);
 $resource = $stmt->fetch();
 if (!$resource) {

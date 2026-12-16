@@ -1,4 +1,3 @@
-
 <?php
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
@@ -79,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $stmt = $pdo->prepare(
                 'INSERT INTO RESOURCES (Title, ResourceType, CourseID, Description, ThumbnailFile)
-                 VALUES (:title, :type, :course, :description, :thumbnail)'
+                VALUES (:title, :type, :course, :description, :thumbnail)'
             );
             $stmt->execute([
                 'title'       => $title,

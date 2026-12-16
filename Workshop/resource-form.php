@@ -7,6 +7,10 @@
 <?php endif; ?>
 
 <form method="post" enctype="multipart/form-data" class="form">
+  <label for="title">Resource Title</label>
+  <input type="text" id="title" name="title"
+         value="<?= htmlspecialchars($title) ?>" maxlength="100" required>
+         
   <label for="file">Image (JPG, PNG or WEBP, maximum 2 MB)</label>
   <input type="file" id="file" name="file"
          accept="image/jpeg,image/png,image/webp">
@@ -39,3 +43,4 @@
   <button type="submit"><?= htmlspecialchars($buttonText) ?></button>
   <a href="index.php">Cancel</a>
 </form>
+

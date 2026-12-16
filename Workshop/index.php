@@ -1,4 +1,3 @@
-
 <?php
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
@@ -37,8 +36,8 @@ $totalPages   = max(1, (int) ceil($totalRecords / $perPage));
 $page   = min($page, $totalPages);
 $offset = ($page - 1) * $perPage;
 
-$sql = 'SELECT r.ResourceID, r.Title, r.ResourceType,
-                c.Title AS Title'
+$sql = 'SELECT r.ResourceID, r.Title, r.Description, r.ResourceType,
+               c.Title AS CourseName, r.ThumbnailFile'
      . $fromSql . $whereSql
      . ' ORDER BY r.ResourceID DESC'
      . ' LIMIT :limit OFFSET :offset';
