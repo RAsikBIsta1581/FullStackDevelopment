@@ -1,8 +1,8 @@
 <?php
+require 'session_config.php';
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
 
-// ---- Read the search, filter and page from the URL ----
 $search   = trim($_GET['q'] ?? '');
 $courseId = filter_var($_GET['course'] ?? '', FILTER_VALIDATE_INT);
 $page     = max(1, (int) ($_GET['page'] ?? 1));
@@ -20,18 +20,15 @@ if ($courseId !== false && $courseId > 0) {
     $params['course'] = $courseId;
 }
 
-// $where holds only fixed SQL text; every user value is bound below.
 $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
 $fromSql  = ' FROM RESOURCES r
               INNER JOIN COURSES c ON r.CourseID = c.CourseID';
 
-// Count with the SAME FROM, JOIN and WHERE.
 $count = $pdo->prepare('SELECT COUNT(*)' . $fromSql . $whereSql);
 $count->execute($params);
 $totalRecords = (int) $count->fetchColumn();
 $totalPages   = max(1, (int) ceil($totalRecords / $perPage));
 
-// Fix an out-of-range page before working out the offset.
 $page   = min($page, $totalPages);
 $offset = ($page - 1) * $perPage;
 
@@ -50,12 +47,10 @@ $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 $resources = $stmt->fetchAll();
 
-// The courses for the filter dropdown
 $courses = $pdo->query(
     'SELECT CourseID, Title FROM COURSES ORDER BY Title'
 )->fetchAll();
 
-// Course cards
 $courseCards = $pdo->query(
     'SELECT c.CourseID, c.Title, c.Description, c.DurationWeeks, l.LevelName,
             c.ImageFile, c.ImageAlt
@@ -144,7 +139,6 @@ $pageTitle = 'Home';
 
         <nav class="pagination" aria-label="Pages">
         <?php
-        // Keep the search and filter values in every page link.
         for ($i = 1; $i <= $totalPages; $i++) {
             $linkParams = ['page' => $i];
             if ($search !== '') {
