@@ -13,8 +13,7 @@ $params = [];
 
 if ($search !== '') {
     $where[] = 'r.Title LIKE :search';
-    // escape % and _ so the visitor's text is searched literally
-    $params['search'] = '%' . addcslashes($search, '%_\\') . '%';
+    $params['search'] = '%' . $search . '%';
 }
 if ($courseId !== false && $courseId > 0) {
     $where[] = 'r.CourseID = :course';
@@ -58,7 +57,8 @@ $courses = $pdo->query(
 
 // Course cards
 $courseCards = $pdo->query(
-    'SELECT c.CourseID, c.Title, c.Description, c.DurationWeeks, l.LevelName
+    'SELECT c.CourseID, c.Title, c.Description, c.DurationWeeks, l.LevelName,
+            c.ImageFile, c.ImageAlt
      FROM COURSES c
      INNER JOIN LEVELS l ON c.LevelID = l.LevelID
      ORDER BY c.CourseID'
@@ -69,7 +69,7 @@ $pageTitle = 'Home';
 
 <?php require __DIR__ . '/header.php'; ?>
 
- <div class="layout">
+  <div class="layout">
     <main>
 
       <section id="home" class="intro">
@@ -85,6 +85,10 @@ $pageTitle = 'Home';
           <?php endif; ?>
           <?php foreach ($courseCards as $course): ?>
           <article class="card">
+            <?php if (!empty($course['ImageFile'])): ?>
+              <img src="<?= htmlspecialchars($course['ImageFile']) ?>"
+                   alt="<?= htmlspecialchars($course['ImageAlt'] ?? '') ?>">
+            <?php endif; ?>
             <h3><?= htmlspecialchars($course['Title']) ?></h3>
             <p><?= htmlspecialchars($course['Description']) ?></p>
             <span class="badge"><?= htmlspecialchars($course['LevelName']) ?></span>
@@ -96,7 +100,8 @@ $pageTitle = 'Home';
 
       <section id="resources">
         <h2>Learning Resources</h2>
-                        <form method="get" action="index.php" class="search-form">
+
+        <form method="get" action="index.php" class="search-form">
           <input type="search" name="q" placeholder="Search resources"
                  value="<?= htmlspecialchars($search) ?>">
           <select name="course">
@@ -127,7 +132,7 @@ $pageTitle = 'Home';
             <?php endif; ?>
             <h3><?= htmlspecialchars($row['Title']) ?></h3>
             <p><?= htmlspecialchars($row['Description'] ?? '') ?></p>
-            <p><strong><?= htmlspecialchars($row['Title']) ?></strong></p>
+            <p><strong><?= htmlspecialchars($row['CourseName']) ?></strong></p>
             <span class="badge"><?= htmlspecialchars($row['ResourceType']) ?></span>
             <div class="card-actions">
               <a href="edit.php?id=<?= (int) $row['ResourceID'] ?>">Edit</a>
@@ -136,7 +141,8 @@ $pageTitle = 'Home';
           </article>
           <?php endforeach; ?>
         </div>
-                    <nav class="pagination" aria-label="Pages">
+
+        <nav class="pagination" aria-label="Pages">
         <?php
         // Keep the search and filter values in every page link.
         for ($i = 1; $i <= $totalPages; $i++) {
@@ -147,12 +153,31 @@ $pageTitle = 'Home';
             if ($courseId !== false && $courseId > 0) {
                 $linkParams['course'] = $courseId;
             }
-            $url   = 'index.php?' . http_build_query($linkParams);
-            $class = $i === $page ? ' class="current"' : '';
-            echo '<a href="' . htmlspecialchars($url) . '"' . $class . '>' . $i . '</a> ';
+            $url = 'index.php?' . http_build_query($linkParams);
+            echo '<a href="' . htmlspecialchars($url) . '">' . $i . '</a> ';
         }
         ?>
         </nav>
+      </section>
+
+      <section id="media">
+        <h2>Multimedia Lessons</h2>
+        <div class="media-row">
+          <figure>
+            <video controls poster="images/logo.svg">
+              <source src="media/intro.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <figcaption>Video: Introduction to GyanSagar</figcaption>
+          </figure>
+          <figure>
+            <audio controls>
+              <source src="media/podcast.mp3" type="audio/mpeg">
+              Your browser does not support the audio element.
+            </audio>
+            <figcaption>Audio: Study tips podcast</figcaption>
+          </figure>
+        </div>
       </section>
 
     </main>
@@ -163,6 +188,7 @@ $pageTitle = 'Home';
         <li><a href="add.php">Add a resource</a></li>
         <li><a href="#courses">Browse courses</a></li>
         <li><a href="#resources">Search resources</a></li>
+        <li><a href="#media">Watch &amp; listen</a></li>
       </ul>
     </aside>
   </div>

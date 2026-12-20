@@ -21,6 +21,7 @@
         <li><a href="index.php">Home</a></li>
         <li><a href="index.php#courses">Courses</a></li>
         <li><a href="index.php#resources">Resources</a></li>
+        <li><a href="index.php#media">Media</a></li>
         <li><a href="add.php">Add resource</a></li>
       </ul>
     </nav>
