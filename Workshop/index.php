@@ -70,6 +70,14 @@ $pageTitle = 'Home';
       <section id="home" class="intro">
         <h2>Welcome to GyanSagar</h2>
         <p>GyanSagar brings together courses, tutorials and study resources in one place so you can learn at your own pace.</p>
+        <p class="auth-buttons">
+          <?php if (isset($_SESSION['user_id'])): ?>
+            <a href="logout.php" class="btn">Logout</a>
+          <?php else: ?>
+            <a href="login.php" class="btn">Login</a>
+            <a href="register.php" class="btn btn-outline">Register</a>
+          <?php endif; ?>
+        </p>
       </section>
 
       <section id="courses">

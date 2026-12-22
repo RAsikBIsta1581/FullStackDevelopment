@@ -73,7 +73,7 @@ section {
   padding: 1.6rem;
   border-radius: 18px;
   margin-bottom: 1.6rem;
-  border: 1px solid #e7e5e4;
+  border: 1px solid #ead9e1;
   box-shadow: 6px 6px 0 var(--soft);
 }
 h2 {
@@ -101,7 +101,7 @@ figcaption { font-size: 0.85rem; color: var(--muted); text-align: center; margin
   transition: transform 0.25s, border-color 0.25s;
 }
 .card:hover { transform: scale(1.03); border-top-color: var(--accent); }
-.card img { border-radius: 10px; margin-bottom: 0.7rem; }
+.card img { width: 100%; border-radius: 10px; margin-bottom: 0.7rem; }
 .badge {
   display: inline-block;
   margin-top: 0.5rem;
@@ -118,8 +118,6 @@ figcaption { font-size: 0.85rem; color: var(--muted); text-align: center; margin
 .resource-article { margin-bottom: 1rem; }
 .resource-article ul, .resource-article ol { padding-left: 1.5rem; }
 
-#glance ul { padding-left: 1.5rem; margin-bottom: 0.8rem; }
-
 .media-row {
   display: flex;
   flex-direction: row;
@@ -128,6 +126,9 @@ figcaption { font-size: 0.85rem; color: var(--muted); text-align: center; margin
   align-items: flex-start;
   gap: 1.5rem;
 }
+.media-row figure { flex: 1 1 280px; margin: 0; }
+.media-row video { width: 100%; max-width: 480px; border-radius: 12px; background: #000; }
+.media-row audio { width: 100%; }
 
 aside {
   background: var(--dark);
@@ -139,9 +140,9 @@ aside {
   top: 1rem;
 }
 aside h2 { color: #fff; border-left-color: var(--accent); }
-aside h3 { color: #fdba74; margin-top: 1rem; }
+aside h3 { color: #fde68a; margin-top: 1rem; }
 aside ul { padding-left: 1.2rem; margin-bottom: 1rem; }
-aside a { color: #fdba74; }
+aside a { color: #fde68a; }
 
 .site-footer {
   background: var(--primary);
@@ -153,12 +154,12 @@ aside a { color: #fdba74; }
   border-top: 6px solid var(--accent);
 }
 .site-footer h3 { color: #fff; }
-.site-footer a { color: #fed7aa; }
+.site-footer a { color: #fde68a; }
 .copyright {
   grid-column: 1 / -1;
   text-align: center;
   font-size: 0.85rem;
-  border-top: 1px dashed #99f6e4;
+  border-top: 1px dashed #e9b8d0;
   padding-top: 1rem;
 }
 
@@ -180,7 +181,6 @@ aside a { color: #fdba74; }
 /* ---------- Week 4 ---------- */
 .layout.single { grid-template-columns: 1fr; max-width: 760px; }
 
-.card img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .card-actions { display: flex; gap: 1rem; margin-top: 0.8rem; font-size: 0.9rem; }
 
 input, select, textarea, button {
@@ -226,4 +226,22 @@ button:hover { background: var(--dark); }
   border-radius: 8px;
   text-decoration: none;
 }
-.pagination a.current { background: var(--primary); color: #fff; }
+
+
+/* ---------- Week 5: account forms ---------- */
+.account-form input { width: 100%; margin-bottom: 0.8rem; }
+
+/* Login / Register buttons on the home page */
+.auth-buttons { display: flex; gap: 0.8rem; margin-top: 1rem; }
+.btn {
+  display: inline-block;
+  background: var(--primary);
+  color: #fff;
+  padding: 0.55rem 1.4rem;
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+  text-decoration: none;
+}
+.btn:hover { background: var(--dark); border-color: var(--dark); }
+.btn-outline { background: #fff; color: var(--primary); }
+.btn-outline:hover { color: #fff; }
