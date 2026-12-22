@@ -1,4 +1,5 @@
 <?php
+require 'auth_check.php';
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
 
@@ -24,7 +25,7 @@ $title         = $resource['Title'];
 $description   = $resource['Description'] ?? '';
 $resourceType  = $resource['ResourceType'];
 $courseId      = (int) $resource['CourseID'];
-$thumbnailFile = null;   // NULL = keep the current image
+$thumbnailFile = null;  
 $uploadedPath  = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -52,8 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // ---- Secure image upload ----
-    $maxSize = 2 * 1024 * 1024; // 2 MB
+    $maxSize = 2 * 1024 * 1024; 
     $allowed = [
         'image/jpeg' => 'jpg',
         'image/png'  => 'png',
@@ -62,7 +62,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $mime = null;
     $file = $_FILES['file'] ?? null;
 
-    // 1. Validate only. Nothing is saved yet.
     if ($file !== null && $file['error'] !== UPLOAD_ERR_NO_FILE) {
         if ($file['error'] !== UPLOAD_ERR_OK) {
             $errors[] = 'The upload failed. Please try again.';
@@ -78,7 +77,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // 2. Move the file only when every check has passed.
     if (!$errors && $mime !== null) {
         $thumbnailFile = bin2hex(random_bytes(16)) . '.' . $allowed[$mime];
         $uploadedPath  = __DIR__ . '/uploads/' . $thumbnailFile;
@@ -89,7 +87,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // ---- Save to the database ----
     if (!$errors) {
         try {
             $stmt = $pdo->prepare(
@@ -104,11 +101,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'type'        => $resourceType,
                 'course'      => $courseId,
                 'description' => $description === '' ? null : $description,
-                'thumbnail'   => $thumbnailFile, // NULL = keep the current image
+                'thumbnail'   => $thumbnailFile, 
                 'id'          => $id,
             ]);
 
-            // The update worked: now remove the old image, if a new one was saved.
             if ($thumbnailFile !== null && !empty($resource['ThumbnailFile'])) {
                 $oldPath = __DIR__ . '/uploads/' . basename($resource['ThumbnailFile']);
                 if (is_file($oldPath)) {
@@ -119,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         } catch (PDOException $e) {
             if ($uploadedPath !== null && is_file($uploadedPath)) {
-                unlink($uploadedPath); // remove the unused new upload
+                unlink($uploadedPath); 
             }
             error_log($e->getMessage());
             $errors[] = 'The record could not be saved. Please try again.';

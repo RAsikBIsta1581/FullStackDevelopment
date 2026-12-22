@@ -1,4 +1,5 @@
 <?php
+require 'auth_check.php';
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
 
@@ -7,7 +8,7 @@ $title         = '';
 $description   = '';
 $resourceType  = '';
 $courseId      = false;
-$thumbnailFile = null;   // Part 2 sets this when an image is uploaded
+$thumbnailFile = null; 
 $uploadedPath  = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -16,7 +17,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $resourceType = $_POST['resource_type'] ?? '';
     $courseId     = filter_var($_POST['course_id'] ?? '', FILTER_VALIDATE_INT);
 
-    // ---- Validate on the server (lengths match the VARCHAR sizes) ----
     if ($title === '' || mb_strlen($title) > 100) {
         $errors[] = 'Title is required and must be 100 characters or fewer.';
     }
@@ -36,8 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // ---- Secure image upload ----
-    $maxSize = 2 * 1024 * 1024; // 2 MB
+    $maxSize = 2 * 1024 * 1024; 
     $allowed = [
         'image/jpeg' => 'jpg',
         'image/png'  => 'png',
@@ -46,7 +45,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $mime = null;
     $file = $_FILES['file'] ?? null;
 
-    // 1. Validate only. Nothing is saved yet.
     if ($file !== null && $file['error'] !== UPLOAD_ERR_NO_FILE) {
         if ($file['error'] !== UPLOAD_ERR_OK) {
             $errors[] = 'The upload failed. Please try again.';
@@ -54,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'File is too large (maximum 2 MB).';
         } else {
             $finfo = new finfo(FILEINFO_MIME_TYPE);
-            $mime  = $finfo->file($file['tmp_name']); // the real type
+            $mime  = $finfo->file($file['tmp_name']); 
             if (!isset($allowed[$mime])) {
                 $errors[] = 'Only JPG, PNG or WEBP images are allowed.';
                 $mime = null;
@@ -62,7 +60,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // 2. Move the file only when every check has passed.
     if (!$errors && $mime !== null) {
         $thumbnailFile = bin2hex(random_bytes(16)) . '.' . $allowed[$mime];
         $uploadedPath  = __DIR__ . '/uploads/' . $thumbnailFile;
@@ -73,7 +70,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // ---- Save to the database ----
     if (!$errors) {
         try {
             $stmt = $pdo->prepare(
@@ -85,13 +81,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'type'        => $resourceType,
                 'course'      => $courseId,
                 'description' => $description === '' ? null : $description,
-                'thumbnail'   => $thumbnailFile, // NULL when no file was chosen
+                'thumbnail'   => $thumbnailFile, 
             ]);
             header('Location: index.php');
             exit;
         } catch (PDOException $e) {
             if ($uploadedPath !== null && is_file($uploadedPath)) {
-                unlink($uploadedPath); // remove the unused new upload
+                unlink($uploadedPath); 
             }
             error_log($e->getMessage());
             $errors[] = 'The record could not be saved. Please try again.';
@@ -99,7 +95,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// The courses for the dropdown
 $courses = $pdo->query(
     'SELECT CourseID, Title FROM COURSES ORDER BY Title'
 )->fetchAll();
