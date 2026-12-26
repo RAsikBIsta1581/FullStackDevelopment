@@ -245,3 +245,5 @@ button:hover { background: var(--dark); }
 .btn:hover { background: var(--dark); border-color: var(--dark); }
 .btn-outline { background: #fff; color: var(--primary); }
 .btn-outline:hover { color: #fff; }
+
+.hello { padding: 0.4rem 0.8rem; color: var(--muted); }

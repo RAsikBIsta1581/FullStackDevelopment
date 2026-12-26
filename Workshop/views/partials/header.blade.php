@@ -1,13 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><?= htmlspecialchars($pageTitle ?? 'GyanSagar') ?> | GyanSagar</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
   <header class="site-header">
     <div class="brand">
       <img src="images/logo.svg" alt="GyanSagar logo" class="logo">
@@ -23,6 +13,13 @@
         <li><a href="index.php#resources">Resources</a></li>
         <li><a href="index.php#media">Media</a></li>
         <li><a href="add.php">Add resource</a></li>
+        @if ($username)
+          <li class="hello">Hello, {{ $username }}</li>
+          <li><a href="logout.php">Logout</a></li>
+        @else
+          <li><a href="login.php">Login</a></li>
+          <li><a href="register.php">Register</a></li>
+        @endif
       </ul>
     </nav>
   </header>

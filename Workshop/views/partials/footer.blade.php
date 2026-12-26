@@ -15,6 +15,3 @@
     </div>
     <p class="copyright">&copy; 2026 GyanSagar. All rights reserved.</p>
   </footer>
-
-</body>
-</html>

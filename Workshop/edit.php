@@ -2,6 +2,7 @@
 require 'auth_check.php';
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
+require 'blade.php';
 
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 if ($id === false || $id < 1) {
@@ -25,7 +26,7 @@ $title         = $resource['Title'];
 $description   = $resource['Description'] ?? '';
 $resourceType  = $resource['ResourceType'];
 $courseId      = (int) $resource['CourseID'];
-$thumbnailFile = null;  
+$thumbnailFile = null;   
 $uploadedPath  = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -69,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'File is too large (maximum 2 MB).';
         } else {
             $finfo = new finfo(FILEINFO_MIME_TYPE);
-            $mime  = $finfo->file($file['tmp_name']); // the real type
+            $mime  = $finfo->file($file['tmp_name']); 
             if (!isset($allowed[$mime])) {
                 $errors[] = 'Only JPG, PNG or WEBP images are allowed.';
                 $mime = null;
@@ -105,6 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'id'          => $id,
             ]);
 
+
             if ($thumbnailFile !== null && !empty($resource['ThumbnailFile'])) {
                 $oldPath = __DIR__ . '/uploads/' . basename($resource['ThumbnailFile']);
                 if (is_file($oldPath)) {
@@ -127,23 +129,14 @@ $courses = $pdo->query(
     'SELECT CourseID, Title FROM COURSES ORDER BY Title'
 )->fetchAll();
 
-$pageTitle  = 'Edit resource';
-$buttonText = 'Save changes';
-require __DIR__ . '/header.php';
-?>
-
-  <div class="layout single">
-    <main>
-      <section>
-        <h2>Edit resource</h2>
-        <?php if (!empty($resource['ThumbnailFile'])): ?>
-          <p>Current image:</p>
-          <img class="current-image" src="uploads/<?= rawurlencode($resource['ThumbnailFile']) ?>"
-               alt="<?= htmlspecialchars($resource['Title']) ?>">
-        <?php endif; ?>
-        <?php require __DIR__ . '/resource-form.php'; ?>
-      </section>
-    </main>
-  </div>
-
-<?php require __DIR__ . '/footer.php'; ?>
+echo $blade->run('edit', [
+    'resource'     => $resource,
+    'errors'       => $errors,
+    'title'        => $title,
+    'description'  => $description,
+    'resourceType' => $resourceType,
+    'courseId'     => $courseId,
+    'courses'      => $courses,
+    'types'        => allowedResourceTypes(),
+    'buttonText'   => 'Save changes',
+]);

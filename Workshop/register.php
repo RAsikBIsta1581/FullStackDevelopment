@@ -1,8 +1,10 @@
 <?php
 require 'session_config.php';
 require 'connect.php';
+require 'blade.php';
 
 $error = '';
+$username = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
@@ -32,24 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = 'Register';
-require 'header.php';
-?>
-
-  <div class="layout single">
-    <main>
-      <section>
-        <h2>Register</h2>
-        <?php if ($error): ?>
-          <p class="error"><?= htmlspecialchars($error) ?></p>
-        <?php endif; ?>
-        <form method="post" class="form account-form">
-          <input type="text" name="username" placeholder="Username">
-          <input type="password" name="password" placeholder="Password">
-          <button type="submit">Register</button>
-        </form>
-      </section>
-    </main>
-  </div>
-
-<?php require 'footer.php'; ?>
+echo $blade->run('register', [
+    'error'         => $error,
+    'typedUsername' => $username,
+]);

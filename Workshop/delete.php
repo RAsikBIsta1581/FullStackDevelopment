@@ -2,6 +2,7 @@
 require 'auth_check.php';
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
+require 'blade.php';
 
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 if ($id === false || $id < 1) {
@@ -40,25 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = 'Delete resource';
-require __DIR__ . '/header.php';
-?>
-
-  <div class="layout single">
-    <main>
-      <section>
-        <h2>Delete resource</h2>
-        <?php if ($error): ?>
-          <p class="error"><?= htmlspecialchars($error) ?></p>
-        <?php endif; ?>
-        <p>Are you sure you want to delete
-           <strong><?= htmlspecialchars($resource['Title']) ?></strong>?</p>
-        <form method="post">
-          <button type="submit" class="btn-danger">Yes, delete</button>
-          <a href="index.php">Cancel</a>
-        </form>
-      </section>
-    </main>
-  </div>
-
-<?php require __DIR__ . '/footer.php'; ?>
+echo $blade->run('delete', [
+    'resource' => $resource,
+    'error'    => $error,
+]);

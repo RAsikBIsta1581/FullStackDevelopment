@@ -1,12 +1,16 @@
 <?php
 require 'session_config.php';
 require 'connect.php';
+require 'blade.php';
 
 $error = '';
+$typedUsername = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $typedUsername = trim($_POST['username'] ?? '');
+
     // find the user
     $stmt = $pdo->prepare('SELECT * FROM users WHERE username = ?');
-    $stmt->execute([trim($_POST['username'] ?? '')]);
+    $stmt->execute([$typedUsername]);
     $user = $stmt->fetch();
 
     // correct password? then log in
@@ -22,24 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $error = 'Incorrect username or password.';
 }
 
-$pageTitle = 'Login';
-require 'header.php';
-?>
-
-  <div class="layout single">
-    <main>
-      <section>
-        <h2>Login</h2>
-        <?php if ($error): ?>
-          <p class="error"><?= htmlspecialchars($error) ?></p>
-        <?php endif; ?>
-        <form method="post" class="form account-form">
-          <input type="text" name="username" placeholder="Username">
-          <input type="password" name="password" placeholder="Password">
-          <button type="submit">Login</button>
-        </form>
-      </section>
-    </main>
-  </div>
-
-<?php require 'footer.php'; ?>
+echo $blade->run('login', [
+    'error'         => $error,
+    'typedUsername' => $typedUsername,
+]);

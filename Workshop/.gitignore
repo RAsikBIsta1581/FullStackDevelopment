@@ -2,3 +2,8 @@ config.php
 uploads/*
 !uploads/.gitkeep
 .DS_Store
+
+# Week 6
+vendor/
+cache/*
+!cache/.gitkeep
