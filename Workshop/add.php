@@ -2,6 +2,7 @@
 require 'auth_check.php';
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
+require 'blade.php';
 
 $errors        = [];
 $title         = '';
@@ -99,18 +100,13 @@ $courses = $pdo->query(
     'SELECT CourseID, Title FROM COURSES ORDER BY Title'
 )->fetchAll();
 
-$pageTitle  = 'Add resource';
-$buttonText = 'Add resource';
-require __DIR__ . '/header.php';
-?>
-
-  <div class="layout single">
-    <main>
-      <section>
-        <h2>Add a resource</h2>
-        <?php require __DIR__ . '/resource-form.php'; ?>
-      </section>
-    </main>
-  </div>
-
-<?php require __DIR__ . '/footer.php'; ?>
+echo $blade->run('add', [
+    'errors'       => $errors,
+    'title'        => $title,
+    'description'  => $description,
+    'resourceType' => $resourceType,
+    'courseId'     => $courseId,
+    'courses'      => $courses,
+    'types'        => allowedResourceTypes(),
+    'buttonText'   => 'Add resource',
+]);
